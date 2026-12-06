@@ -1,0 +1,70 @@
+{
+  "slug": "sip",
+  "number": "03",
+  "title": "SIP",
+  "category": "IoT Engineering & AI-Assisted Debugging",
+  "year": "2026",
+  "overview": {
+    "p1": "Sip is a smart cup for people who get so absorbed in studying or work that they forget to drink. A small starfish on the cup lights up and moves to remind you, notices when you actually take a sip, and goes back to rest once you are done.",
+    "hero": {
+      "src": "img/overview/sip-hero.webp",
+      "alt": "Sip prototype on the desk, its wiring diagram and the system schema",
+      "width": 382,
+      "height": 380
+    },
+    "p2": "Every sip feeds an app where the water you drink becomes a growing digital aquarium, a way to see a number that is usually invisible. I programmed the Arduino and designed and assembled the physical prototype, fitting the electronics into an object that still has to feel like a normal cup. The hardest part was the tilt sensor, which mistook a cup spinning on the table for a sip: I analysed the raw sensor data with AI until detection was reliable. Team of three, Hardware & Software Technologies for Design course.",
+    "second": {
+      "src": "img/overview/sip-second.webp",
+      "alt": "Sip app screens with the digital aquarium",
+      "width": 382,
+      "height": 250
+    }
+  },
+  "full": [
+    {
+      "label": "[1] Introduction",
+      "blocks": [
+        {
+          "body": "<p>Sip is an interactive hydration system: a smart cup with a starfish-shaped companion that reacts to every sip, connected to an app that transforms the water you drink into a <mark class=\"pz-key\">growing digital aquarium</mark>. Designed for sedentary and highly focused people (studying, office, remote work) who tend to forget to drink.</p><p>Developed by a team of 3 for the Hardware &amp; Software Technologies for Design course. My contribution focused on <mark class=\"pz-key\">Arduino programming and the design and assembly of the physical prototype</mark>.</p>",
+          "vis": ""
+        }
+      ]
+    },
+    {
+      "label": "[2] How it works",
+      "blocks": [
+        {
+          "body": "<p>Set your hydration schedule in the app → the cup sends a discreet physical reminder (soft light, starfish contracting) → <mark class=\"pz-key\">the sensor detects the actual sip</mark> → the starfish returns to resting position, signalling completion → the digital aquarium updates and unlocks new fish → the user reviews their daily and weekly hydration history.</p>",
+          "vis": ""
+        }
+      ]
+    },
+    {
+      "label": "[3] The physical product",
+      "blocks": [
+        {
+          "body": "<p>The cup evolved from an initial model to an optimised version, with the main challenge being <mark class=\"pz-key\">fitting electronic components and wiring inside an object designed for normal handling</mark>.</p><p>Components:</p><ul><li>1× Arduino Nano 33 IoT.</li><li>8× LEDs.</li><li>8× resistors.</li><li>1× DC motor.</li><li>1× DC driver.</li><li>31× wired connections.</li></ul><p>The board was chosen deliberately: the Arduino Nano 33 IoT <mark class=\"pz-key\">already includes a built-in motion sensor</mark> (accelerometer + gyroscope), eliminating the need for a separate external IMU and further reducing the space required inside the cup, a critical constraint given the limited physical space.</p>",
+          "vis": "<div class=\"pz-stack\"><img class=\"pz-schema\" src=\"img/schemi/sip-prototype.webp\" alt=\"Prototype and circuit\" loading=\"lazy\" width=\"495\" height=\"235\" style=\"width:495px\" /><img class=\"pz-schema\" src=\"img/schemi/sip-circuit-diagram.webp\" alt=\"Circuit diagram\" loading=\"lazy\" width=\"398\" height=\"235\" style=\"width:398px\" /></div>"
+        }
+      ]
+    },
+    {
+      "label": "[4] Problem solving + data analysis (AI)",
+      "blocks": [
+        {
+          "body": "<p>The tilt sensor <mark class=\"pz-key\">confused the cup rotating on the table with an actual tilt</mark>, causing false positives in sip detection.</p><p>Debugging started with raw IMU data collected by rotating the cup 360°, iteratively analysed with ChatGPT to isolate the issue: tilt values remained stuck at the same number regardless of real movement. The analysis led to normalising acceleration to isolate gravity direction, discarding unstable readings, and projecting angular velocity onto the gravity vector <mark class=\"pz-key\">to distinguish rotation (yaw) from real tilt</mark>. The system establishes its neutral position by averaging multiple samples of the actual resting position.</p><p>Result: <mark class=\"pz-key\">reliable detection in real use conditions</mark>, after baseline calibration and a yaw-based check.</p>",
+          "vis": "<img class=\"pz-schema\" src=\"img/schemi/sip-flowchart.webp\" alt=\"Interaction flow\" loading=\"lazy\" width=\"737\" height=\"376\" style=\"width:737px\" />"
+        }
+      ]
+    },
+    {
+      "label": "[5] App design",
+      "blocks": [
+        {
+          "body": "<p>The app translates hydration into a growth system: each goal reached unlocks a new species in the digital aquarium, <mark class=\"pz-key\">making visible an otherwise invisible metric</mark> (how much I've drunk today) through a metaphor that encourages returning to check it.</p>",
+          "vis": "<img class=\"pz-schema\" src=\"img/schemi/sip-app.webp\" alt=\"App screens\" loading=\"lazy\" width=\"495\" height=\"326\" style=\"width:495px\" />"
+        }
+      ]
+    }
+  ]
+}

@@ -65,7 +65,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pz-header__photo  { grid-column: 1; text-decoration: underline; }
 .pz-header__tabs   { grid-column: 2; }
 .pz-header__web    { grid-column: 4; }
-.pz-header__short  { grid-column: 5; }
 .pz-header__contact{ grid-column: 6; justify-self: end; text-decoration: underline; }
 
 /* Work / About Me slider */
@@ -244,9 +243,6 @@ a.pz-row:hover { text-decoration: none; background-color: #000; color: #fff; }
 .pz-prompt__title { margin-bottom: 6px; color: var(--pz-color-text-secondary); }
 .pz-prompt pre { margin: 0; font: 500 11px/1.3 var(--pz-font); white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Summarized: no blank lines between paragraphs */
-.v-short .pz-block__body { gap: 0; }
-.v-short .pz-block { margin-bottom: var(--pz-space-30); }   /* half the space between sections */
 
 /* Hover a paragraph: its key phrase / key words turn black */
 mark.pz-key { background: transparent; color: inherit; transition: background .2s, color .2s; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -279,19 +275,13 @@ mark.pz-key { background: transparent; color: inherit; transition: background .2
 .ia-title { text-align: center; margin-bottom: 3px; }
 .ia-nav { text-align: left; width: 95px; }
 
-/* Full vs summarized */
-.v-short { display: none; }
-body.is-short .v-full { display: none; }
-body.is-short .v-short { display: grid; }
 
 /* =============================================
-   NO MOBILE — the design part is meant for a computer
+   MOBILE PILLS (Home under the printed portfolio)
 ============================================= */
 .pz-mobile-block { display: none; }
 .pz-header__mobile-note { display: none; }
 @media (max-width: 767px) {
-  /* projects: no mobile version, just the message + Home */
-  body.is-project > *:not(.pz-mobile-block) { display: none !important; }
   .pz-mobile-block {
     display: flex;
     position: fixed; inset: 0;
@@ -326,14 +316,14 @@ body[data-view="project"] > main { display: none; }
 .pz-index { position: relative; z-index: 1; }
 body.is-leaving .pz-index { pointer-events: none; }
 .pz-index .pz-row.is-picked { border-bottom: var(--pz-stroke-rule) solid var(--pz-color-border-rule); background: var(--pz-color-bg-page); }
-#view-project.is-dropping .pz-project,
-html.is-opening .pz-project { animation: pz-drop 1s cubic-bezier(.22, .8, .24, 1) both; }
+#view-project.is-dropping .pz-project > :not(.pz-sheet__head),
+html.is-opening .pz-project > :not(.pz-sheet__head) { animation: pz-drop 1s cubic-bezier(.22, .8, .24, 1) both; }
 .pz-footer.is-entering .pz-footer__nav,
 html.is-opening .pz-footer__nav { animation: pz-fade .5s ease .6s both; }
 @keyframes pz-drop { 0% { transform: translateY(-100vh); opacity: 0; } 70% { opacity: 1; } 100% { transform: none; opacity: 1; } }
 @keyframes pz-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  #view-project.is-dropping .pz-project, html.is-opening .pz-project,
+  #view-project.is-dropping .pz-project > *, html.is-opening .pz-project > *,
   .pz-footer.is-entering .pz-footer__nav, html.is-opening .pz-footer__nav { animation: none; }
 }
 
@@ -374,3 +364,88 @@ body[data-view="printed"] .pz-header { background: transparent; }
   #view-printed .pz-mobile-home--end { display: table; margin: 24px auto 0; }
 }
 .pz-mobile-home--end { display: none; }
+
+/* =============================================
+   PROJECT SHEET — "overview + deep dive"
+   An A4 page on screen: 595 wide, 6 columns, margin 10, gutter 5,
+   text 10px. Overview on cols 2–5; the full case study below a 1px rule,
+   gray labels in col 1, body cols 2–5, media cols 2–6.
+============================================= */
+.pz-project.pz-sheet {
+  width: min(595px, 100%);
+  margin: 0 auto;
+  padding: var(--header-h) 10px 120px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: 5px;
+  font-size: 10px;
+  line-height: 11px;
+}
+/* Print/Page Header: number · TITLE · category · year, rule below; stays under the site header */
+.pz-sheet__head {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: subgrid;
+  position: sticky; top: var(--header-h); z-index: 5;
+  background: var(--pz-color-bg-page);
+  padding: 8px 0 1px;
+  border-bottom: var(--pz-stroke-rule) solid var(--pz-color-border-rule);
+}
+.pz-sheet__head > :nth-child(1) { grid-column: 1; }
+.pz-sheet__head h1 { grid-column: 2 / 4; }
+.pz-sheet__cat  { grid-column: 4 / 6; }
+.pz-sheet__year { grid-column: 6; justify-self: end; }
+
+/* Overview: paragraph · image · paragraph · image · link, 30px apart */
+.pz-ov { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: var(--pz-space-30); padding-top: 39px; }
+.pz-ov > * { grid-column: 2 / 6; }
+.pz-ov__text,
+.pz-sheet .pz-block__body { font-size: 10px; line-height: 1.36; letter-spacing: -0.1px; }
+.pz-ov__media img { width: 100%; height: auto; border-radius: var(--pz-radius-sm); }
+
+/* Text Link: "→" + underlined label, never a button look */
+.pz-more { justify-self: start; display: inline-flex; gap: 4px; font-size: 12px; line-height: 11px; text-align: left; padding: 0; }
+.pz-more::before { content: "→"; }
+.pz-more__label { text-decoration: underline; text-underline-offset: 2px; white-space: pre; }
+.pz-more:focus-visible { outline: 1px solid var(--pz-color-text-primary); outline-offset: 3px; }
+
+/* The full project: in the DOM, hidden until opened */
+.pz-full { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+.pz-full[hidden] { display: none; }
+.pz-full.is-animating { overflow: hidden; transition: height .3s ease-out, opacity .3s ease-out; }
+.pz-full__rule { grid-column: 1 / -1; border: 0; border-top: var(--pz-stroke-rule) solid var(--pz-color-border-rule); margin: var(--pz-space-60) 0 25px; }
+.pz-full__body { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+.pz-full__body h2:focus { outline: none; }
+.pz-sheet .pz-sec { grid-column: 1 / -1; }
+.pz-sheet .pz-block { margin-bottom: var(--pz-space-30); }
+.pz-sheet .pz-block__label { top: calc(var(--header-h) + 8px + 13px + 10px); }
+.pz-sheet .pz-block__body { grid-column: 2 / 6; gap: 11px; }
+.pz-sheet .pz-block__vis { grid-column: 2 / -1; margin-top: var(--pz-space-30); }
+.pz-sheet .pz-schema { max-width: 100%; border-radius: var(--pz-radius-sm); }
+.pz-sheet .pz-stack { max-width: 100%; }
+.pz-sheet .dg { zoom: 1; }   /* the diagrams are drawn in print px: native size here */
+.pz-sheet .ia { zoom: .8; }
+.pz-sheet .pz-prompt pre { font-size: 9px; }
+
+/* < 768px: 2 columns, margin 15, text and media full width */
+@media (max-width: 767px) {
+  .pz-project.pz-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 15px; padding: var(--header-h) 15px 30px; font-size: 12px; line-height: 1.2; }
+  .pz-sheet__head { display: flex; gap: 15px; }
+  .pz-sheet__cat { display: none; }
+  .pz-sheet__year { margin-left: auto; }
+  .pz-ov > *, .pz-sheet .pz-sec { grid-column: 1 / -1; }
+  .pz-ov__text, .pz-sheet .pz-block__body { font-size: 12px; }
+  .pz-sheet .pz-sec, .pz-sheet .pz-block { display: block; }
+  .pz-sheet .pz-block__vis { display: block; }
+  body.is-project .pz-footer { position: static; padding-bottom: 20px; }   /* no logo over the text on a phone */
+  .pz-sheet .pz-block__label { position: static; margin-bottom: 8px; }
+  .pz-sheet .dg, .pz-sheet .ia { zoom: .6; }
+  .pz-sheet .pz-prompt { grid-template-columns: 1fr; row-gap: 15px; }
+
+  /* project header: Photo · ← Work · mail icon, transparent */
+  body.is-project .pz-header { background: var(--pz-color-bg-page); grid-template-columns: auto 1fr auto; column-gap: 10px; }
+  body.is-project .pz-header > * { display: none; }
+  body.is-project .pz-header > .pz-header__photo { display: block; grid-column: 1; }
+  body.is-project .pz-header > .pz-header__tabs { display: flex; grid-column: 2; justify-self: center; }
+  body.is-project .pz-header__tabs button[data-tab="about"] { display: none; }
+  body.is-project .pz-header > .pz-header__contact { display: flex; grid-column: 3; justify-self: end; }
+}

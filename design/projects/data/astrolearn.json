@@ -1,0 +1,115 @@
+{
+  "slug": "astrolearn",
+  "number": "01",
+  "title": "ASTROLEARN",
+  "category": "AI System & UX Research",
+  "year": "2026",
+  "overview": {
+    "p1": "At amateur astronomy events people share the same field and the same telescopes, yet barely talk to each other. In our research 85.7% of interviewees said they didn't feel part of any community, even though they wanted one. AstroLearn is our answer for beginners aged 18–30: a mobile app that turns a hobby perceived as technical and intimidating into a gradual path made of short, gamified lessons.",
+    "hero": {
+      "src": "img/overview/astro-hero.webp",
+      "alt": "Four AstroLearn screens: home, a constellation quiz, the sky map and an event page",
+      "width": 382,
+      "height": 201
+    },
+    "p2": "What you learn unlocks real events nearby, from observatories to planetariums, and those events in turn shape what you study next. Behind it there is an AI that stays invisible: it finds events in unstructured public sources, classifies them by topic and level, and suggests them only when you are ready. I designed that system architecture and its prompts, worked on the research (7 interviews, 38 survey responses, field visits) and built the prototype, in a team of five for the Envisioning AI Through Design course.",
+    "second": {
+      "src": "img/overview/astro-second.webp",
+      "alt": "AstroLearn ecosystem: the AI links education, gamification and real events",
+      "width": 382,
+      "height": 297
+    }
+  },
+  "full": [
+    {
+      "label": "[1] Introduction",
+      "blocks": [
+        {
+          "body": "<p>AstroLearn arises from a paradox: at amateur astronomy events, people are physically in the same place but barely talk to each other. The passion is there, the connection is not. It is a mobile app designed for young amateur astronomers just starting out (18-30 years old), which <mark class=\"pz-key\">transforms a hobby perceived as technical and intimidating into a structured and accessible journey</mark>.</p><p>AstroLearn was developed by a team of 5 people for the Envisioning AI Through Design course. My contribution focused on <mark class=\"pz-key\">designing the AI system architecture</mark> (from the logic of event extraction and classification to the matching system between user and content) and creating the prototype.</p>",
+          "vis": ""
+        }
+      ]
+    },
+    {
+      "label": "[2] Research",
+      "blocks": [
+        {
+          "body": "<p>Mixed methods: 7 in-depth interviews (including the president of the Cernusco Amateur Astronomers Association), a questionnaire with 38 respondents, field observations at L'Officina Planetaria and the Cernusco sul Naviglio observatory, and a benchmark of astronomy apps and gamified micro-learning platforms (Duolingo, Habitica, Brilliant). <mark class=\"pz-key\">85.7% of interviewees said they did not feel part of any community</mark>, despite wanting to meet other enthusiasts: the initial paradox was confirmed by data, not just intuition. Site visits showed well-equipped venues that looked \"abandoned\" to outsiders, and others with no narrative for newcomers.</p><p><mark class=\"pz-key\">Five critical issues emerged</mark>:<br>– High curiosity but low trust among young people.<br>– Technical entry barriers.<br>– Fragmented, seasonal participation.<br>– Different priorities between young and veteran members.<br>– Generational dependency that makes communities fragile.</p>",
+          "vis": ""
+        }
+      ]
+    },
+    {
+      "label": "[3] Design opportunities",
+      "blocks": [
+        {
+          "body": "<p>The initial brief asked to help local associations survive and grow. The research led to a more precise reformulation: users struggle to approach and stay engaged in amateur astronomy because <mark class=\"pz-key\">the required commitment level makes gradual entry difficult</mark>.</p>",
+          "vis": "<img class=\"pz-schema\" src=\"img/schemi/astro-opportunities.webp\" alt=\"Design opportunities\" loading=\"lazy\" width=\"502\" height=\"165\" style=\"width:502px\" />"
+        }
+      ]
+    },
+    {
+      "label": "[4] Ecosystem structure",
+      "blocks": [
+        {
+          "body": "<p>The service rests on two pillars: a gamified micro-learning engine and a real event discovery system. These are organised into three interrelated domains (education, gamification, events) where <mark class=\"pz-key\">learning unlocks physical participation, and physical participation refines subsequent learning</mark>.</p>",
+          "vis": "<img class=\"pz-schema\" src=\"img/schemi/astro-ecosystem.webp\" alt=\"Ecosystem structure\" loading=\"lazy\" width=\"749\" height=\"583\" style=\"width:749px\" />"
+        }
+      ]
+    },
+    {
+      "label": "[5] AI core",
+      "blocks": [
+        {
+          "body": "<p>The AI works in the background. It extracts events from unstructured public sources (observatory websites, planetariums, social pages), classifies them by topic and required level, and compares them with the user's competence profile. <mark class=\"pz-key\">An event is unlocked only when the user demonstrates, through quizzes, that they possess the necessary basics</mark>.</p><p>This choice stems from a specific need revealed in research: sceptical users associate AI with a loss of scientific rigour, older users distrust it outright. <mark class=\"pz-key\">Staying invisible builds trust without having to declare it</mark>.</p>",
+          "vis": "<img class=\"pz-schema\" src=\"img/schemi/astro-ai-core.webp\" alt=\"AI core: know, reason, do\" loading=\"lazy\" width=\"748\" height=\"558\" style=\"width:748px\" />"
+        }
+      ]
+    },
+    {
+      "label": "[6] Prompt engineering example",
+      "blocks": [
+        {
+          "body": "<p>The system generates personalised learning paths through structured prompts: user level, topic of interest, output in progressive modules from beginner to advanced. A second prompt links studied content to ongoing real events, <mark class=\"pz-key\">verifying their public existence before suggesting them</mark>.</p>",
+          "vis": "<div class=\"pz-prompt\"><div><p class=\"pz-prompt__title\">Input prompt (excerpt)</p><pre>You are the AI engine of AstroLearn, an astronomy learning app.\n\nCONTEXT: today&#x27;s date, user city (~50 km radius), current and next module (level + topics), events already suggested.\n\nTASK: search the web for real, upcoming public astronomy events near the user (observatories, planetariums, associations, science museums), relevant to the current or next module and never beyond the user&#x27;s level.\n\nRULES\n- Only events verifiable from a genuine public source; prefer official sites over aggregators.\n- Date strictly after today; for recurring events, only the nearest occurrence.\n- Never repeat an event already suggested.\n- Aim for 5–7 events; fewer is fine, never pad with weak matches.\n- If date, time, address or source can&#x27;t be verified, drop the event.\n- If nothing relevant exists, return an empty array; never invent one.\n\nOUTPUT: valid JSON only, no preamble (schema shown on the right).</pre></div><div><p class=\"pz-prompt__title\">Output JSON</p><pre>{\n  &quot;events_found&quot;: true,\n  &quot;events&quot;: [\n    {\n      &quot;name&quot;: &quot;Guided Sky Observation — Identifying the Constellations&quot;,\n      &quot;date_iso&quot;: &quot;2026-06-20&quot;,\n      &quot;start_time&quot;: &quot;21:30&quot;,\n      &quot;end_time&quot;: &quot;22:30&quot;,\n      &quot;timezone&quot;: &quot;Europe/Rome&quot;,\n      &quot;venue_name&quot;: &quot;Civico Planetario Ulrico Hoepli&quot;,\n      &quot;address&quot;: &quot;Corso Venezia 57, Milan&quot;,\n      &quot;topic_match_reason&quot;: &quot;The show guides the audience through identifying the main constellations visible to the naked eye — exactly the content of Module 5, with no advanced knowledge required.&quot;,\n      &quot;source_url&quot;: &quot;https://lofficina.eu/event-category/osservazioni-guidate/&quot;,\n      &quot;insert_after_module&quot;: 5\n    }\n  ],\n  &quot;fallback_message&quot;: &quot;&quot;\n}</pre></div></div>"
+        }
+      ]
+    },
+    {
+      "label": "[7] Information architecture",
+      "blocks": [
+        {
+          "body": "<p><mark class=\"pz-key\">Four main sections: Learn, Events, Ranking, Profile</mark>. Learn guides the learning path and links lessons to unlockable events. Events manages search, map/list, and participation. Ranking shows personal progress and comparison with other users. Profile collects data, statistics, and settings.</p>",
+          "vis": "<img class=\"pz-schema\" src=\"img/schemi/astro-ia.webp\" alt=\"Information architecture\" loading=\"lazy\" width=\"698\" height=\"1508\" style=\"width:698px\" />"
+        }
+      ]
+    },
+    {
+      "label": "[8] Behavioral principles",
+      "blocks": [
+        {
+          "body": "<p>Three behavioural principles guide the system. Feedback loop: the AI monitors time spent and errors, <mark class=\"pz-key\">intervening by lowering content complexity in case of cognitive overload</mark>. Recognition: badges and leaderboards mark progress and unlock the next level. Social proof: at the end of an event, the user receives an invitation to leave a review and involve other users in the community.</p>",
+          "vis": ""
+        }
+      ]
+    },
+    {
+      "label": "[9] Lo-fi + mid-fi with user insight",
+      "blocks": [
+        {
+          "body": "<p>Guerrilla testing on 5 users, 3 key tasks (topic choice and quiz, lesson with error correction, discovery and saving of an event). All tasks were completed, but the test revealed a recurring pattern: <mark class=\"pz-key\">visual feedback was insufficient on every screen</mark>, unclear states, missing confirmations, elements not recognisable as interactive.</p><p>The hi-fi version introduces <mark class=\"pz-key\">a consistent feedback system throughout the app</mark>: active states, confirmation icons, visual distinction between optional and mandatory content.</p>",
+          "vis": "<img class=\"pz-schema\" src=\"img/schemi/astro-screens.webp\" alt=\"Lo-fi, mid-fi and hi-fi screens\" loading=\"lazy\" width=\"647\" height=\"1072\" style=\"width:647px\" />"
+        }
+      ]
+    },
+    {
+      "label": "[10] Prototype",
+      "blocks": [
+        {
+          "body": "<p>You can check the working prototype of the application via this link.</p><p><a href=\"https://beamish-blancmange-0e4622.netlify.app/pages/onboarding/onboarding.html\" target=\"_blank\" rel=\"noopener\">→ try the prototype</a><br><a href=\"https://drive.google.com/drive/folders/1xNt8PxvJH2j-Dk0_C4sENowYn25JgJke?usp=drive_link\" target=\"_blank\" rel=\"noopener\">→ download the prototype (code)</a></p>",
+          "vis": ""
+        }
+      ]
+    }
+  ]
+}

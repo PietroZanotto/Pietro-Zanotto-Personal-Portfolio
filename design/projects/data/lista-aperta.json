@@ -1,0 +1,65 @@
+{
+  "slug": "lista-aperta",
+  "number": "04",
+  "title": "LISTA APERTA",
+  "category": "Systems Thinking",
+  "year": "Ongoing",
+  "overview": {
+    "p1": "Lista Aperta is a student list at Politecnico di Milano, and its website is where members find events, freshman guides, elections and their representatives. The old site ran on WordPress and only one or two people could update it, although it needed updates every week. It also hid what people actually came for: the representatives' faces and the events.",
+    "hero": {
+      "src": "img/overview/la-hero.webp",
+      "alt": "The Lista Aperta website",
+      "width": 382,
+      "height": 248
+    },
+    "p2": "We rebuilt the information architecture around what users look for and moved the site to Framer, so whoever takes over can edit it visually without writing code. Framer solved access but added a yearly cost and a new dependency, so the next step, already approved, is a custom site with a simple admin panel for representatives: from a site that is easier to edit to one that almost nobody needs to edit. I am the design researcher in a team of four, working on interaction design and prototyping.",
+    "second": null
+  },
+  "full": [
+    {
+      "label": "[1] Introduction",
+      "blocks": [
+        {
+          "body": "<p>Lista Aperta (LA) is a student list from the Politecnico di Milano advocating for the right to study. The website is <mark class=\"pz-key\">a practical resource for its members</mark>: events, guides for freshmen, elections, contacts of representatives, information regularly consulted by many people.</p><p>Developed by a team of 4. My role: <mark class=\"pz-key\">design researcher, interaction design, prototyping</mark>.</p>",
+          "vis": ""
+        }
+      ]
+    },
+    {
+      "label": "[2] The problem",
+      "blocks": [
+        {
+          "body": "<p>The old website was on WordPress, manageable only by those with specific technical skills. A serious bottleneck: the site requires weekly updates (events, news, representatives' cards), but <mark class=\"pz-key\">only one or two people in the list could intervene</mark>.</p><p>The initial analysis revealed a deeper issue than just technical access: <mark class=\"pz-key\">the site did not reflect Lista Aperta's core values</mark>. It prioritised generic content over people and representatives, and the information architecture did not follow actual user behaviour; key sections like events and representatives' faces, often the first interest of visitors, were hidden or unclear.</p>",
+          "vis": "<img class=\"pz-schema\" src=\"img/schemi/la-old-site.webp\" alt=\"The old website\" loading=\"lazy\" width=\"495\" height=\"489\" style=\"width:495px\" />"
+        }
+      ]
+    },
+    {
+      "label": "[3] Information architecture",
+      "blocks": [
+        {
+          "body": "<p>The new IA reorganises the site around <mark class=\"pz-key\">what users really look for</mark>: who represents the list, what events are on, how to participate. The \"Who We Are\" section links directly to dynamic cards of representatives and the organisational chart; the events section leads straight to useful information (date, place, tickets) without intermediate steps.</p>",
+          "vis": "<img class=\"pz-schema\" src=\"img/schemi/la-ia.webp\" alt=\"Information architecture\" loading=\"lazy\" width=\"698\" height=\"829\" style=\"width:698px\" />"
+        }
+      ]
+    },
+    {
+      "label": "[4] The solution",
+      "blocks": [
+        {
+          "body": "<p>Framer was chosen for a specific reason: it gives future list designers <mark class=\"pz-key\">a visual tool similar to Figma</mark>, without needing to write code for every change. Anyone taking over the role can update content and layout without depending on those who built the site.</p>",
+          "vis": "<img class=\"pz-schema\" src=\"img/schemi/la-solution.webp\" alt=\"The new website\" loading=\"lazy\" width=\"495\" height=\"322\" style=\"width:495px\" />"
+        }
+      ]
+    },
+    {
+      "label": "[5] Next step",
+      "blocks": [
+        {
+          "body": "<p>Framer solved technical access, but introduced <mark class=\"pz-key\">two structural problems</mark>. Cost: €360/year, of which only €200 is covered by Politecnico funds; the remaining €160 is self-financed through stalls and collections. Dependency: the site lives on an external paid service, and editing it still requires knowing Framer, a tool built for designers, not for a representative who just needs to publish an event.</p><p>The next step, approved by Lista Aperta's council and already planned, is <mark class=\"pz-key\">a custom-built site with an admin panel designed for representatives</mark>: log in, create and edit events in a few clicks, no visual editor, no code. Costs drop to domain and hosting (about €30/year), and updates no longer require any technical skills: any representative can do them.</p><p>The shift: from \"a site that's easier to edit\" to \"<mark class=\"pz-key\">a site that almost no one needs to edit</mark>\".</p>",
+          "vis": ""
+        }
+      ]
+    }
+  ]
+}
