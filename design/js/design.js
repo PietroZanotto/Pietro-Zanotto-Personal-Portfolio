@@ -1,11 +1,8 @@
 /* ----------------------------------------------------------------
    PietroZanotto* — design section state
-   web    : false = printed scan (Print switch on), true = web version (Print off)
-   tab    : 'work' | 'about'   (only clickable when web is on)
-   short  : summarized web version (only for Work, only when web is on)
-   The state is kept for the visit (sessionStorage) and can be forced
-   from the URL: index.html?web=1&tab=about&short=1 (web=0 = Print on).
-   Arriving in the design section from outside, Print always starts off.
+   tab : 'work' | 'about'
+   Kept for the visit (sessionStorage); can be forced from the URL:
+   index.html?tab=about
 ---------------------------------------------------------------- */
 (function () {
   var KEY = 'pz-design';
@@ -34,30 +31,18 @@
   }
 
   var fromInside = document.referrer && new URL(document.referrer, location.href).pathname.indexOf('/design/') !== -1;
-  var state = Object.assign({ web: true, tab: 'work', short: false }, fromInside ? load() : {});
+  var state = { tab: (fromInside && load().tab === 'about') ? 'about' : 'work' };
   var q = new URLSearchParams(location.search);
-  if (q.has('web')) state.web = q.get('web') === '1';
   if (q.has('tab')) state.tab = q.get('tab') === 'about' ? 'about' : 'work';
-  if (q.has('short')) state.short = q.get('short') === '1';
-  if (isProject) { state.web = true; state.tab = 'work'; }
-  if (!state.web) state.short = false;
+  if (isProject) state.tab = 'work';
 
-  var printSwitch = document.querySelector('[data-switch="print"]');
-  var shortSwitch = document.querySelector('[data-switch="short"]');
   var tabs = document.querySelector('.pz-tabs');
   var tabButtons = tabs ? tabs.querySelectorAll('button') : [];
 
   function render() {
-    body.setAttribute('data-view', projectOpen ? 'project' : (state.web ? state.tab : 'printed'));
-    body.classList.toggle('is-short', state.web && state.tab === 'work' && state.short);
-    body.classList.toggle('is-print-cv', !state.web && state.tab === 'about');
-    printSwitch.setAttribute('aria-checked', String(!state.web));
-    shortSwitch.setAttribute('aria-checked', String(state.web && state.short));
-    tabs.classList.toggle('is-disabled', !state.web);
-    // Summarize only matters inside a project: dimmed on the index
-    shortSwitch.classList.toggle('is-disabled', !state.web || state.tab !== 'work' || !(isProject || projectOpen));
+    body.setAttribute('data-view', projectOpen ? 'project' : state.tab);
     tabButtons.forEach(function (b) {
-      b.setAttribute('aria-pressed', String(state.web && b.getAttribute('data-tab') === state.tab));
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === state.tab));
     });
     save(state);
   }
@@ -67,23 +52,8 @@
     location.href = indexUrl;
   }
 
-  printSwitch.addEventListener('click', function () {
-    state.web = !state.web;
-    if (!state.web) state.short = false;
-    if (isProject || projectOpen) return goIndex();
-    render();
-    window.scrollTo(0, 0);
-  });
-
-  shortSwitch.addEventListener('click', function () {
-    if (!state.web || state.tab !== 'work' || !(isProject || projectOpen)) return;
-    state.short = !state.short;
-    render();
-  });
-
   tabButtons.forEach(function (b) {
     b.addEventListener('click', function () {
-      if (!state.web) return;
       state.tab = b.getAttribute('data-tab');
       if (isProject || projectOpen) return goIndex();
       render();
@@ -92,6 +62,47 @@
   });
 
   render();
+
+  /* Summary <-> full case study.
+     "Dive deeper": the summary fades out, the full version rises from below
+     and starts right under the project title bar.
+     "Shorter version": the full version fades out, the summary comes back. */
+  var switching = false;
+  function setFull(on, animate) {
+    var main = document.querySelector('.pz-project');
+    if (!main || switching || main.classList.contains('is-full') === on) return;
+    var reduceNow = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var outgoing = main.querySelectorAll(on ? '.pz-ov, .pz-dive:not(.pz-shorter)' : '.pz-full, .pz-shorter');
+    var incoming = main.querySelectorAll(on ? '.pz-full, .pz-shorter' : '.pz-ov, .pz-dive:not(.pz-shorter)');
+    var dive = main.querySelector('a[data-full]');
+    var outCls = on ? 'is-v-out-up' : 'is-v-out-down';
+    var inCls = on ? 'is-v-up' : 'is-v-down';
+    function swap() {
+      main.classList.toggle('is-full', on);
+      if (dive) dive.setAttribute('aria-expanded', String(on));
+      history.replaceState(history.state, '', on ? '#full' : location.pathname + location.search);
+      if (animate && !reduceNow) {
+        incoming.forEach(function (el) {
+          el.classList.add(inCls);   // starts invisible (fill: both), so the jump to the top is never seen
+          el.addEventListener('animationend', function () { el.classList.remove(inCls); }, { once: true });
+        });
+      }
+      outgoing.forEach(function (el) { el.classList.remove(outCls); });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      switching = false;
+    }
+    if (!animate || reduceNow) return swap();
+    switching = true;
+    outgoing.forEach(function (el) { el.classList.add(outCls); });
+    setTimeout(function () { requestAnimationFrame(swap); }, 350);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-full], a[data-short]');
+    if (!a) return;
+    e.preventDefault();
+    setFull(a.hasAttribute('data-full'), true);
+  });
+  if (location.hash === '#full') setFull(true, false);
 
   /* ---------- Open a project like a window, on the same page ----------
      1. the picked row rises to the title-bar position, the other rows slide
@@ -116,10 +127,21 @@
     var footer = doc.querySelector('.pz-footer');
     if (!title || !content) throw new Error('unexpected page');
 
+    // the picked row's description rose with it: it stays in the title bar
+    // for a moment, then folds away while the project drops in
+    var picked = document.querySelector('.pz-index a.pz-row.is-picked .pz-row__desc');
+    var titleRow = title.querySelector('.pz-row');
+    if (picked && titleRow) {
+      var d = picked.cloneNode(true);
+      titleRow.appendChild(d);
+      titleRow.classList.add('is-open');
+    }
+
     var view = document.createElement('section');
     view.id = 'view-project';
     view.className = 'is-dropping';
-    view.appendChild(document.importNode(title, true));
+    view.appendChild(title);
+    titleRow = view.querySelector('.pz-project-title .pz-row');
     var main = document.createElement('div');
     main.className = content.className;
     main.innerHTML = content.innerHTML;
@@ -137,6 +159,10 @@
     document.title = doc.title;
     history.pushState({ pz: 'project' }, '', url);
     projectOpen = true;
+    if (titleRow && titleRow.classList.contains('is-open')) {
+      var live = titleRow;
+      setTimeout(function () { live.classList.remove('is-open'); }, 350);
+    }
     window.scrollTo(0, 0);
     render();
     body.classList.remove('is-leaving');

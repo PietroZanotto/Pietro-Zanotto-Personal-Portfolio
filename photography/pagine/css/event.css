@@ -9,7 +9,7 @@
 /* ---- Layout fisso ---- */
 html, body { height: 100vh; overflow: hidden; }
 .site-header { flex-shrink: 0; background: var(--sfondo); z-index: 10; }
-main         { flex: 1; overflow-y: auto; min-height: 0; padding-bottom: 52px; }
+main         { flex: 1; overflow-y: auto; min-height: 0; padding-bottom: calc(52px + 1.2em); }   /* footer + one empty line */
 
 /* Footer fisso trasparente — 3 colonne: prev | logo | next */
 .footer {
@@ -206,4 +206,24 @@ main         { flex: 1; overflow-y: auto; min-height: 0; padding-bottom: 52px; }
   }
   .footer-nav { display: none; }       /* nasconde prev/next */
   .footer-mobile { display: block; }   /* mostra Also a designer :) e Contact me */
+}
+
+/* Back to the section index: only on project pages, in the navbar, lined up with column 4 */
+/* the pills keep columns 2–3, the back button sits on column 4 */
+.navbar__center { grid-column: 2 / 4; }
+.navbar > .back-btn { grid-column: 4; justify-self: start; }
+.back-btn {
+  border: 1.5px solid var(--bordo);
+  border-radius: 100px;
+  padding: 3px 10px;
+  line-height: 15px;
+  font-weight: 700;
+  color: var(--testo);
+  text-decoration: none;
+  transition: background .2s, color .2s;
+}
+.back-btn:hover { background: var(--nav-attivo-bg); color: var(--nav-attivo-fg); text-decoration: none; }
+@media (max-width: 768px) {
+  .navbar__center { grid-column: 1 / 6; }
+  .navbar > .back-btn { grid-column: 6; justify-self: end; }
 }
