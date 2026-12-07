@@ -244,8 +244,8 @@ a.pz-row:hover .pz-row__desc > span,
 /* every picture in a project has the same rounded corners */
 .pz-project img, .pz-project .dg-i { border-radius: var(--pz-radius-sm); }
 .pz-ov__links { gap: 4px; }
-.pz-ov__links a { text-decoration: none; }
-.pz-ov__links a:hover { text-decoration: underline; }
+/* every link in a project is underlined, summary included */
+.pz-ov__links a, .pz-dive { text-decoration: underline; }
 .pz-ov__row { display: flex; gap: 10px; align-items: flex-start; }
 .pz-ov__row .pz-ov__img { min-width: 0; }
 .pz-ov__stack { display: flex; flex-direction: column; align-items: flex-end; gap: 24px; width: 100%; }
