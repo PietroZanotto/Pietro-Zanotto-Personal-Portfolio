@@ -137,6 +137,107 @@
   });
   if (location.hash === '#full') setFull(true, false);
 
+  /* ---------- CV sticker: click downloads the PDF; drag peels it off and sticks it somewhere else ---------- */
+  (function () {
+    var st = document.querySelector('.pz-sticker');
+    if (!st) return;
+    // part of the page: it scrolls with the CV and sits over the sections
+    var box = st.parentElement;   // .pz-cv
+    var KEY = 'pz-sticker-page';
+    var drag = null;
+
+    function place(x, y) {
+      x = Math.max(0, Math.min(box.clientWidth - st.offsetWidth, x));
+      y = Math.max(0, Math.min(box.offsetHeight - st.offsetHeight, y));
+      st.style.left = x + 'px'; st.style.top = y + 'px';
+      st.style.right = 'auto'; st.style.bottom = 'auto';
+    }
+    // starting point on desktop: straight under the "CV" label of the index row, at the bottom of the CV.
+    // On mobile the CSS puts it in the bottom right corner, under Contacts.
+    function home() {
+      st.style.left = st.style.top = st.style.right = st.style.bottom = '';
+      if (window.innerWidth < 768) return;
+      var cvLabel = document.querySelector('.pz-about-title .pz-row__cat');
+      var rows = box.querySelectorAll('.pz-cv__row'), last = rows[rows.length - 1];
+      if (!cvLabel || !last) return;
+      var b = box.getBoundingClientRect();
+      var x = cvLabel.getBoundingClientRect().left - b.left;
+      var y = last.getBoundingClientRect().bottom - b.top - st.offsetHeight;   // bottom edge level with the last line
+      place(x, y);
+      // line up the drawn edge, not the transparent margin of the SVG
+      var paths = st.querySelectorAll('svg path'), s0 = st.getBoundingClientRect(), minL = Infinity;
+      for (var i = 0; i < paths.length; i++) { var pr = paths[i].getBoundingClientRect(); if (pr.width) minL = Math.min(minL, pr.left); }
+      if (isFinite(minL)) place(x - (minL - s0.left), y);
+    }
+    function restore() {
+      if (!box.clientWidth) return;   // About Me not open yet
+      var p = null;
+      try { p = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* ignore */ }
+      if (p) place(p.fx * box.clientWidth, p.y); else home();
+    }
+    // inline the SVG so only the sticker's own shape is clickable and draggable
+    var im = st.querySelector('img');
+    if (im && window.fetch) {
+      fetch(im.getAttribute('src')).then(function (r) { return r.ok ? r.text() : null; }).then(function (txt) {
+        if (!txt || txt.indexOf('<svg') < 0) return;
+        var tmp = document.createElement('div'); tmp.innerHTML = txt;
+        var svg = tmp.querySelector('svg'); if (!svg) return;
+        svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', im.alt);
+        svg.removeAttribute('width'); svg.removeAttribute('height');
+        st.replaceChild(svg, im); st.classList.add('is-shaped'); restore();
+      }).catch(function () {});
+    }
+    restore();
+    window.addEventListener('resize', restore);
+    // the CV is hidden until the About Me tab opens: place it once it has a size
+    new MutationObserver(restore).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
+
+    // a click downloads the CV; press and hold picks the sticker up, then it follows the pointer
+    var HOLD = 220, holdTimer = null, held = false, block = false;
+    function pickUp() {
+      held = true;
+      try { st.setPointerCapture(drag.id); } catch (err) { /* ignore */ }
+      st.classList.remove('is-sticking'); st.classList.add('is-peeled');
+    }
+    st.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      var r = st.getBoundingClientRect();
+      drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY };
+      held = false; block = false;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(pickUp, HOLD);
+    });
+    st.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!held) {
+        // moved away before the hold: not a click, not a pick-up
+        if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 8) { clearTimeout(holdTimer); block = true; }
+        return;
+      }
+      var b = box.getBoundingClientRect();
+      place(e.clientX - b.left - drag.dx, e.clientY - b.top - drag.dy);
+      e.preventDefault();
+    });
+    function drop(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      clearTimeout(holdTimer);
+      drag = null;
+      if (!held) return;
+      held = false; block = true;   // a hold is never a download
+      st.classList.remove('is-peeled');
+      void st.offsetWidth;
+      st.classList.add('is-sticking');
+      st.addEventListener('animationend', function () { st.classList.remove('is-sticking'); }, { once: true });
+      try { localStorage.setItem(KEY, JSON.stringify({ fx: parseFloat(st.style.left) / box.clientWidth, y: parseFloat(st.style.top) })); } catch (err) { /* ignore */ }
+    }
+    st.addEventListener('pointerup', drop);
+    st.addEventListener('pointercancel', drop);
+    st.addEventListener('click', function (e) { if (block) { e.preventDefault(); block = false; } });
+    // no browser link-drag ghost and no long-press menu on phones
+    st.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    st.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  })();
+
   /* ---------- Mobile: diagrams fit the screen, pictures open in a viewer ---------- */
   var mobile = window.matchMedia('(max-width: 767px)');
 

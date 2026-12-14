@@ -194,6 +194,10 @@ a.pz-row:hover .pz-row__desc > span,
 }
 .pz-cv__sec--intro { row-gap: 6px; }
 .pz-cv__row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; transition: opacity .3s ease; }
+/* the hover starts only over the words, not over the empty part of the row */
+.pz-cv__row, .pz-cv__details { pointer-events: none; }
+.pz-cv__role, .pz-cv__date, .pz-cv__details > p { pointer-events: auto; width: fit-content; }
+.pz-cv__role { justify-self: start; }
 .pz-cv__role { grid-column: 2; }
 .pz-cv__role span { display: block; color: var(--pz-color-text-secondary); }
 .pz-cv__role img { display: inline-block; width: 11px; height: 11px; border-radius: 1px; vertical-align: -1px; margin-right: 3px; object-fit: cover; }
@@ -209,6 +213,31 @@ a.pz-row:hover .pz-row__desc > span,
 .pz-cv__row--short .pz-cv__role { min-width: 62px; }
 .pz-cv__sec:has(.pz-cv__row--short) { row-gap: 8px; }
 .pz-cv__sec:has(.pz-cv__row--short) .pz-cv__head { margin-bottom: 6px; }
+/* download sticker: in the page, at the bottom of the CV, over the sections; can be peeled off and stuck somewhere else (design.js) */
+.pz-cv { position: relative; }
+.pz-sticker {
+  position: absolute; right: 0; bottom: 0; z-index: 5;
+  width: 208px; display: block;
+  cursor: pointer; -webkit-touch-callout: none; touch-action: none; user-select: none; -webkit-user-select: none;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.18));
+  transition: transform .25s cubic-bezier(.22,1,.36,1), filter .25s ease;
+}
+.pz-sticker img, .pz-sticker svg { display: block; width: 100%; height: auto; pointer-events: none; }
+/* only the painted sticker reacts, not the empty corners of its box */
+.pz-sticker.is-shaped { pointer-events: none; }
+.pz-sticker.is-shaped svg * { pointer-events: visiblePainted; }
+.pz-sticker:focus { outline: none; }
+.pz-sticker:focus-visible svg { outline: 1px solid currentColor; outline-offset: 4px; }
+.pz-sticker:hover { text-decoration: none; }
+/* peeled: lifted off the page, bigger shadow */
+/* picked up: lifted off the page, a soft paper shadow falls under it */
+.pz-sticker.is-peeled { cursor: grabbing; transition: filter .2s ease, transform .2s ease; transform: translateY(-6px) rotate(-4deg); filter: drop-shadow(0 3px 2px rgba(0,0,0,.12)) drop-shadow(6px 18px 14px rgba(0,0,0,.22)); }
+/* stuck again: a little press */
+.pz-sticker.is-sticking { animation: pz-stick .35s cubic-bezier(.22,1,.36,1); }
+@keyframes pz-stick { 0% { transform: translateY(-6px) rotate(-4deg); } 55% { transform: rotate(0) scale(.97); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pz-sticker, .pz-sticker.is-peeled { transition: none; } .pz-sticker.is-sticking { animation: none; } }
+
 /* hover: the entry stays black, everything else fades like the Work index */
 .pz-cv__head, .pz-cv__lead { transition: opacity .3s ease; }
 @media (hover: hover) {
@@ -414,6 +443,8 @@ html.is-opening .pz-footer__nav { animation: pz-fade .5s ease .6s both; }
   .pz-cv__sec--intro .pz-cv__lead { margin-bottom: 6px; }
   .pz-cv__row + .pz-cv__row { margin-top: 14px; }
   .pz-cv__row--short + .pz-cv__row--short { margin-top: 8px; }
+  .pz-cv { padding-bottom: 150px; }
+  .pz-sticker { width: 169px; bottom: 0; }
   .pz-about-title .pz-row__cat { display: none; }
 }
 
