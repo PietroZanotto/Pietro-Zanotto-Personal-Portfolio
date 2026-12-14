@@ -68,18 +68,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pz-header > .pz-back { grid-column: 4; justify-self: start; }   /* lined up with the category column */
 .pz-header__contact{ text-decoration: underline; }
 
-/* Work / About Me: two separate pills, like the photo section */
-.pz-tabs { display: inline-flex; gap: 6px; white-space: nowrap; }
+/* Work / About Me: one pill, the black highlight (.pz-tabs__ind, added by design.js) slides to the picked tab */
+.pz-tabs { position: relative; display: inline-flex; white-space: nowrap; border: 1.5px solid var(--pz-color-border-rule); border-radius: 100px; overflow: hidden; isolation: isolate; }
 .pz-tabs button {
+  position: relative; z-index: 1;
   padding: 3px 10px;
-  border: 1.5px solid var(--pz-color-border-rule);
+  border: 0;
   border-radius: 100px;
   font-weight: 700;
   line-height: 15px;
-  transition: background .2s, color .2s;
+  background: transparent;
+  transition: color .3s;
 }
-.pz-tabs button:hover { background: #eeeeee; }   /* light grey, like the photo section */
-.pz-tabs button[aria-pressed="true"] { background: #000; color: #fff; }
+.pz-tabs button:not([aria-pressed="true"]):hover { color: #808080; }
+.pz-tabs button[aria-pressed="true"] { color: #fff; }
+.pz-tabs__ind { position: absolute; top: 0; bottom: 0; left: 0; width: 0; z-index: 0; border-radius: 100px; background: #000; transition: transform .32s cubic-bezier(.65,0,.35,1), width .32s cubic-bezier(.65,0,.35,1); }
+@media (prefers-reduced-motion: reduce) { .pz-tabs__ind { transition: none; } }
 /* Back to the index: only inside a project, in the navbar, lined up with column 4 */
 .pz-back {
   display: none;
@@ -239,6 +243,12 @@ a.pz-row:hover .pz-row__desc > span,
 /* Overview (summary shown first), then the full case study */
 .pz-ov .pz-block__label, .pz-ov .pz-block { grid-row: 1; }   /* label and text start on the same line */
 .pz-ov .pz-block__vis { margin-top: var(--pz-space-30); }
+/* first line of every project: twice the text size, bold, uppercase, tight tracking */
+.pz-ov__lead { font-size: 26px; line-height: 1; font-weight: 700; text-transform: uppercase; letter-spacing: -0.05em; }
+/* the lead sits above the Overview section: the label lines up with the paragraph after it */
+.pz-ov .pz-sec > .pz-ov__lead { grid-column: 2 / -1; grid-row: 1; margin-bottom: 12px; }
+.pz-ov .pz-sec:has(> .pz-ov__lead) > .pz-block__label,
+.pz-ov .pz-sec:has(> .pz-ov__lead) > .pz-block { grid-row: 2; }
 .pz-ov__img { width: 100%; height: auto; }
 .pz-ov__img--crop { aspect-ratio: 1990 / 1052; object-fit: cover; }
 /* every picture in a project has the same rounded corners */
@@ -316,34 +326,6 @@ mark.pz-key { background: transparent; color: inherit; transition: background .2
 .ia-nav { text-align: left; width: 95px; }
 
 /* =============================================
-   NO MOBILE — the design part is meant for a computer
-============================================= */
-.pz-mobile-block { display: none; }
-@media (max-width: 767px) {
-  /* projects: no mobile version, just the message + Home */
-  body.is-project > *:not(.pz-mobile-block) { display: none !important; }
-  .pz-mobile-block {
-    display: flex;
-    position: fixed; inset: 0;
-    align-items: center; justify-content: center;
-    flex-direction: column; gap: 12px;
-    padding: 16px;
-    text-align: center;
-    font-weight: 700;
-  }
-  /* pill under the message, back to the home */
-  .pz-mobile-home {
-    border: 1.5px solid var(--pz-color-text-primary, #000);
-    border-radius: 100px;
-    padding: 3px 14px;
-    line-height: 15px;
-    color: var(--pz-color-text-primary, #000);
-    text-decoration: none;
-  }
-  .pz-mobile-home:active { background: #000; color: #fff; }
-}
-
-/* =============================================
    OPEN-PROJECT ANIMATION
    index: the picked row rises to the title bar, the other rows slide away
           (above: under the header, below: out of the window) — no fading lines
@@ -370,27 +352,70 @@ html.is-opening .pz-footer__nav { animation: pz-fade .5s ease .6s both; }
 .pz-mob { display: none; }   /* short mobile labels, see below */
 
 /* =============================================
-   MOBILE — design index: just the project list (descriptions open),
-   Photo on the left, mail icon on the right, Home at the end
+   MOBILE (< 768px) — one column, same 15px side margin
+   header: Photo on the left, Work / About Me centred, ← and mail on the right
 ============================================= */
 @media (max-width: 767px) {
-  body:not(.is-project) .pz-header { grid-template-columns: auto 1fr auto; column-gap: 10px; }
-  body:not(.is-project) .pz-header > * { display: none; }
-  body:not(.is-project) .pz-header > .pz-header__photo { display: block; grid-column: 1; }
-  body:not(.is-project) .pz-header > .pz-header__end { display: flex; grid-column: 3; justify-self: end; }
   .pz-desk { display: none; }
   .pz-mob { display: inline; }
   .pz-mail { display: block; }
-  body:not(.is-project) main > .pz-view,
-  body:not(.is-project) .pz-about-title { display: none !important; }
-  body:not(.is-project) main > #view-work { display: block !important; }
-  /* title on the first line, category and description under it */
+
+  .pz-header { grid-template-columns: 1fr auto auto; column-gap: 12px; }
+  .pz-header > .pz-header__photo { grid-column: 1; }
+  /* absolutely placed over the whole row (grid-column 1 / -1 makes the row its box), so it sits at the page centre */
+  .pz-header > .pz-header__tabs { grid-column: 1 / -1; grid-row: 1; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .pz-header > .pz-back, body.is-project .pz-back, body[data-view="project"] .pz-back { display: none; }
+  .pz-header > .pz-header__end { grid-column: 3; }
+
+  /* ---- index: title on the first line, category and description under it ---- */
   .pz-index .pz-row { grid-template-rows: 20px auto auto; }
   .pz-index .pz-row__title { grid-column: 2 / 6; }
   .pz-index .pz-row > .pz-row__cat { grid-column: 2 / -1; grid-row: 2; }
   .pz-index .pz-row__desc { grid-column: 2 / -1; grid-row: 3; grid-template-rows: 1fr; }
   .pz-index:has(a.pz-row:hover) a.pz-row:not(:hover) { opacity: 1; }
   .pz-index .pz-row__desc > span { opacity: 1; }
-  #view-work .pz-mobile-home--end { display: table; margin: 24px auto 0; }
+
+  /* ---- project title bar: no subtitle ---- */
+  .pz-project-title .pz-row__cat { display: none; }
+  .pz-project-title .pz-row__title { grid-column: 2 / 6; }
+
+  /* ---- project content: a single column, labels above the text ---- */
+  .pz-project.pz-grid { display: block; }
+  .pz-project .pz-sub, .pz-project .pz-sec, .pz-project .pz-block { display: block; }
+  .pz-block__label { position: static; margin-bottom: 4px; }
+  .pz-ov .pz-sec > .pz-ov__lead { margin-bottom: 12px; }
+  .pz-block__vis { display: block; margin-top: 16px; }
+  .pz-project img.pz-schema { width: 100% !important; max-width: 100%; height: auto; }
+  .pz-stack, .pz-ov__stack { max-width: 100%; gap: 12px; }
+  .pz-prompt { grid-template-columns: 1fr; row-gap: 16px; }
+  .pz-dive { display: table; margin: var(--pz-space-30) auto var(--pz-space-60); }
+  .pz-shorter { margin: 0 auto var(--pz-space-30); }
+  .pz-project.is-full .pz-dive:not(.pz-shorter), .pz-project:not(.is-full) .pz-shorter { display: none; }
+  /* pictures and diagrams: never wider than the screen, tap to open them */
+  .pz-block__vis img, .pz-block__vis .dg { cursor: zoom-in; }
+
+  /* ---- About Me: the CV in one column ---- */
+  .pz-cv { display: block; }
+  .pz-cv__section, .pz-cv__entries, .pz-cv__entry, .pz-cv__split, .pz-cv__half { display: block; }
+  .pz-cv__label { margin-bottom: 8px; }
+  .pz-cv__entry + .pz-cv__entry { margin-top: 16px; }
+  .pz-cv__details { margin-top: 6px; }
+  .pz-cv__date { text-align: left; color: var(--pz-color-text-secondary); }
+  .pz-cv__half { margin-bottom: var(--pz-space-30); }
+  .pz-cv__half > b { display: block; margin-bottom: 4px; }
+  .pz-about-title .pz-row__cat { display: none; }
 }
-.pz-mobile-home--end { display: none; }
+
+/* =============================================
+   IMAGE VIEWER (mobile): full screen, drag to move, pinch or double tap to zoom,
+   ← top left goes back to the project
+============================================= */
+.pz-viewer { position: fixed; inset: 0; z-index: 50; background: var(--pz-color-bg-page); display: none; }
+.pz-viewer.is-open { display: block; animation: pz-fade .25s ease both; }
+.pz-viewer__bar { position: absolute; top: 0; left: 0; right: 0; height: var(--header-h); display: flex; align-items: center; padding: 0 var(--pz-grid-margin); z-index: 1; background: var(--pz-color-bg-page); }
+.pz-viewer__back { border: 1.5px solid var(--pz-color-border-rule); border-radius: 100px; padding: 3px 10px; line-height: 15px; font-weight: 700; }
+.pz-viewer__stage { position: absolute; left: 0; right: 0; top: var(--header-h); bottom: 0; overflow: hidden; touch-action: none; }
+.pz-viewer__content { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.pz-viewer__content img { display: block; width: 100%; height: 100%; max-width: none; border-radius: 0; }
+.pz-viewer__content .dg { zoom: 1 !important; }
+body.is-viewing { overflow: hidden; }

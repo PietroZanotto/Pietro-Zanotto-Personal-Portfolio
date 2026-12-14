@@ -196,16 +196,15 @@ main         { flex: 1; overflow-y: auto; min-height: 0; padding-bottom: calc(52
   .lightbox__swipe-hint { display: block; }
   .lightbox__img { max-width: 95vw; max-height: 80vh; }
 
-  /* Footer mobile: flex con Also a designer :) | logo | Contact me */
+  /* Footer mobile: solo il logo, al centro */
   .footer {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     padding: 12px 14px;
     grid-template-columns: none; /* annulla la griglia desktop */
   }
   .footer-nav { display: none; }       /* nasconde prev/next */
-  .footer-mobile { display: block; }   /* mostra Also a designer :) e Contact me */
 }
 
 /* Back to the section index: only on project pages, in the navbar, lined up with column 4 */

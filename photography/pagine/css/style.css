@@ -222,12 +222,12 @@ a:hover { text-decoration: underline; }
   .project-row__title { grid-column: 1; white-space: normal; height: auto; padding: 8px 12px; line-height: 1.3; }
   .project-row__img   { grid-column: 2; }
 
-  /* ---- Footer fisso con Also a designer :) e Contact me ---- */
+  /* ---- Footer fisso: solo il logo ---- */
   .footer {
     position: fixed;
     bottom: 0; left: 0; right: 0;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     padding: 12px 14px;
     background: transparent;
@@ -266,3 +266,40 @@ body .about-row--contacts .about-row__info { padding: 3px 0; line-height: 1.18; 
   .navbar { display: flex; flex-wrap: wrap; height: auto; padding: 14px var(--margine); }
 }
 body .about-row__label { font-weight: 700; }
+
+/* =============================================
+   NAVBAR — same style as the design header:
+   separate pills (gap 6px), underlined side links;
+   mobile: one row, short "Design" on the left, pills centred, mail icon on the right, no back button
+============================================= */
+/* one pill; the black highlight (.seg-ind, added by js/nav.js) slides under the active section */
+.navbar__nav { position: relative; border: 1.5px solid var(--bordo); border-radius: 100px; overflow: hidden; gap: 0; white-space: nowrap; isolation: isolate; }
+.navbar__nav a { position: relative; z-index: 1; border: 0; padding: 3px 10px; line-height: 15px; transition: color .3s; }
+.navbar__nav a:hover { background: transparent; text-decoration: none; }
+.navbar__nav a:not(.active):hover { color: var(--grigio); }
+.navbar__nav a.active { background: transparent; color: var(--nav-attivo-fg); }
+.seg-ind { position: absolute; top: 0; bottom: 0; left: 0; width: 0; z-index: 0; border-radius: 100px; background: var(--nav-attivo-bg); transition: transform .32s cubic-bezier(.65,0,.35,1), width .32s cubic-bezier(.65,0,.35,1); }
+html:not(.js-nav) .navbar__nav a.active { background: var(--nav-attivo-bg); }
+@media (prefers-reduced-motion: reduce) { .seg-ind { transition: none; } }
+.nav-mob { display: none; }
+
+@media (max-width: 768px) {
+  .nav-desk { display: none; }
+  .nav-mob { display: inline; }
+  .nav-mail { display: block; }
+  .navbar, body .navbar {
+    position: relative;
+    display: grid; grid-template-columns: 1fr auto; column-gap: 12px;
+    height: 52px; padding: 0 var(--margine);
+  }
+  .navbar > .navbar__side { display: block; grid-column: 1; justify-self: start; text-decoration: underline; }
+  .navbar > .navbar__side:last-child, .navbar > .navbar__side--right { grid-column: 2; justify-self: end; }
+  .navbar > .navbar__center {
+    grid-column: 1 / -1; grid-row: 1;
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: auto;
+  }
+  .navbar__nav { flex-wrap: nowrap; border-radius: 100px; }
+  .navbar__nav a { padding: 3px 10px; font-size: 13px; }
+  .navbar > .back-btn { display: none; }
+}
